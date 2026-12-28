@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/sast-source",
+    "crates/sast-macro",
+    "crates/sast-syntax",
+    "crates/sast-analysis",
+    "crates/sast-lint",
+    "crates/sast-cli",
+    "crates/sast-lsp",
+    "crates/sast-wasm",
+]
+
+[workspace.package]
+edition = "2024"
+version = "0.1.0"
+publish = false

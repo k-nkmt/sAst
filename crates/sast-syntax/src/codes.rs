@@ -1,0 +1,10 @@
+pub const LEX_UNCLOSED_STRING: &str = "SAS-LEX-001";
+pub const LEX_UNCLOSED_COMMENT: &str = "SAS-LEX-002";
+pub const LEX_UNEXPECTED_CHAR: &str = "SAS-LEX-003";
+pub const SYN_EXPECTED_TOKEN: &str = "SAS-SYN-001";
+pub const SYN_UNEXPECTED_TOKEN: &str = "SAS-SYN-002";
+pub const SYN_UNCLOSED_BLOCK: &str = "SAS-SYN-003";
+pub const SYN_ORPHAN_END: &str = "SAS-SYN-004";
+pub const SYN_ORPHAN_ELSE: &str = "SAS-SYN-005";
+pub const MAC_UNCLOSED_MACRO: &str = "SAS-MAC-001";
+pub const MAC_MEND_NAME_MISMATCH: &str = "SAS-MAC-002";

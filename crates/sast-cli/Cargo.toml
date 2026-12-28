@@ -1,0 +1,43 @@
+[package]
+name = "sast-cli"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "sast"
+path = "src/main.rs"
+
+[[bench]]
+name = "pipeline"
+harness = false
+
+[dependencies]
+sast-source = { path = "../sast-source", features = ["serde"] }
+sast-macro = { path = "../sast-macro" }
+sast-syntax = { path = "../sast-syntax", features = ["serde"] }
+sast-analysis = { path = "../sast-analysis" }
+sast-lint = { path = "../sast-lint" }
+sast-lsp = { path = "../sast-lsp" }
+toml = "0.8.20"
+clap = { version = "4.5", features = ["derive"] }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+ureq = { version = "=2.12.1", default-features = false, features = ["tls", "gzip", "proxy-from-env"], optional = true }
+sha2 = { version = "=0.10.9", optional = true }
+flate2 = { version = "=1.1.0", optional = true }
+tar = { version = "=0.4.44", default-features = false, optional = true }
+# zip 2.2.3 requires its implicit flate2 feature to activate the optional decoder dependency.
+zip = { version = "=2.2.3", default-features = false, features = ["deflate-flate2", "flate2"], optional = true }
+self-replace = { version = "=1.5.0", optional = true }
+
+[features]
+default = ["self-update"]
+self-update = [
+    "dep:ureq",
+    "dep:sha2",
+    "dep:flate2",
+    "dep:tar",
+    "dep:zip",
+    "dep:self-replace",
+]

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>sAst Playground</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <h1>sAst Playground</h1>
+      <p>Check SAS code and preview fixes in your browser.</p>
+    </div>
+    <div class="header-actions">
+      <span id="versionBadge" class="badge">WASM not loaded</span>
+      <a id="repoLink" class="repo-link" href="#" target="_blank" rel="noopener noreferrer" hidden>GitHub</a>
+      <a class="docs-link" href="../">Back to documentation</a>
+    </div>
+  </header>
+
+  <div id="wasmNotice" class="notice" hidden>
+    <strong>WebAssembly package not found.</strong>
+    <p>Run the following command from the repository root, then open this page through a local web server.</p>
+    <pre>wasm-pack build crates/sast-wasm --target web --release --out-dir ../../playground/pkg</pre>
+  </div>
+
+  <section class="controls" aria-label="Analysis settings">
+    <label>
+      Sample
+      <select id="sampleSelect">
+        <option value="free">Your own code</option>
+        <option value="basic">Lint (IF statement)</option>
+        <option value="fix">Format a DATA step</option>
+        <option value="rules">Compare presets (MERGE)</option>
+        <option value="macro">Expand a macro</option>
+        <option value="external">External macros and variables (JSON)</option>
+        <option value="sql">Parse PROC SQL</option>
+      </select>
+    </label>
+    <label>
+      Preset
+      <select id="presetSelect">
+        <option value="default">default</option>
+        <option value="clarity">clarity</option>
+        <option value="efficiency">efficiency</option>
+        <option value="none">none</option>
+      </select>
+    </label>
+    <label class="checkbox-label">
+      <input id="infoCheck" type="checkbox" checked>
+      Show info
+    </label>
+    <label class="checkbox-label">
+      <input id="expandCheck" type="checkbox">
+      Expand macros (--expand)
+    </label>
+    <label class="checkbox-label">
+      <input id="strictCheck" type="checkbox">
+      Strict macro syntax (--strict-macro-syntax)
+    </label>
+  </section>
+
+  <main class="workspace">
+    <section class="input-pane" aria-label="Input">
+      <div class="pane-heading">
+        <h2>SAS code</h2>
+        <span id="runStatus" role="status" class="status-text"></span>
+      </div>
+      <textarea id="sourceInput" spellcheck="false" aria-label="SAS code" placeholder="Type or paste your SAS code here, or choose a sample above."></textarea>
+      <details id="macroDetails">
+        <summary>External macro definitions and variables (optional JSON)</summary>
+        <textarea id="macroTableInput" spellcheck="false" aria-label="Macro Table JSON" placeholder='{"variables":[{"scope":"global","key":"env","value":"prod"}],"macro_sources":[]}'></textarea>
+        <p id="macroJsonError" role="alert" class="json-error" hidden></p>
+      </details>
+    </section>
+
+    <section class="output-pane" aria-label="Results">
+      <nav class="tabs" aria-label="Result tabs">
+        <button class="tab active" type="button" data-tab="lint">Lint</button>
+        <button class="tab" type="button" data-tab="parse">Parse</button>
+        <button class="tab" type="button" data-tab="rules">Rules</button>
+      </nav>
+
+      <section id="parsePanel" class="tab-panel" aria-label="Parse results">
+        <p>The JSON shows how sAst interprets statements and expressions.</p>
+        <label>JSON detail <select id="detailSelect"><option value="compact">compact</option><option value="standard">standard</option></select></label>
+        <div id="parseCommand" class="command-line"></div>
+        <pre id="parseJson" class="output-pre code-output parse-json"></pre>
+      </section>
+
+      <section id="rulesPanel" class="tab-panel" aria-label="Rules">
+        <button type="button" id="exportToml">Download sast.toml</button>
+        <p class="muted">Changing the preset resets your rules and formatting settings.</p>
+        <div id="ruleList"></div>
+      </section>
+
+      <section id="lintPanel" class="tab-panel active" aria-label="Lint results">
+        <div id="lintSummary" class="summary-line">No diagnostics</div>
+        <h3>Diagnostics</h3>
+        <p class="muted">Look up <a href="../diagnostics.html" target="_blank" rel="noopener">diagnostic codes</a> or <a href="../rules.html" target="_blank" rel="noopener">lint rules</a>.</p>
+        <div id="diagnosticList" class="diagnostic-list"></div>
+        <h3>Diagnostic report</h3>
+        <pre id="lintRendered" class="output-pre"></pre>
+        <div id="safeFixPreviewSection" hidden>
+          <h3 id="safeFixPreviewTitle">Fix preview</h3>
+          <pre id="safeFixPreview" class="output-pre code-output fixed-preview"></pre>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

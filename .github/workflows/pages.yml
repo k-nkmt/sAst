@@ -1,0 +1,81 @@
+name: GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack and mdBook
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-pack,mdbook
+
+      - name: Build WASM package
+        run: wasm-pack build crates/sast-wasm --target web --release --out-dir ../../playground/pkg
+
+      - name: Remove wasm-pack gitignore
+        run: rm -f playground/pkg/.gitignore
+
+      - name: Build documentation
+        env:
+          MDBOOK_OUTPUT__HTML__GIT_REPOSITORY_URL: "${{ github.server_url }}/${{ github.repository }}"
+        run: mdbook build
+
+      - name: Copy playground into documentation output
+        env:
+          REPO_URL: "${{ github.server_url }}/${{ github.repository }}"
+          REPO_NAME: "${{ github.repository }}"
+        run: |
+          mkdir -p book/playground
+          cp -R playground/. book/playground/
+          python3 - <<'PY'
+          import json
+          import os
+          from pathlib import Path
+
+          payload = {
+              "repositoryUrl": os.environ["REPO_URL"],
+              "repositoryName": os.environ["REPO_NAME"],
+          }
+          Path("book/playground/site-config.json").write_text(
+              json.dumps(payload, ensure_ascii=False) + "\n",
+              encoding="utf-8",
+          )
+          PY
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: book
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

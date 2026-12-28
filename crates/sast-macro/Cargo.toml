@@ -1,0 +1,8 @@
+[package]
+name = "sast-macro"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+sast-source = { path = "../sast-source" }

@@ -1,0 +1,18 @@
+[package]
+name = "sast-wasm"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+sast-source = { path = "../sast-source", features = ["serde"] }
+sast-macro = { path = "../sast-macro" }
+sast-syntax = { path = "../sast-syntax", features = ["serde"] }
+sast-analysis = { path = "../sast-analysis" }
+sast-lint = { path = "../sast-lint" }
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+wasm-bindgen = "0.2.130"

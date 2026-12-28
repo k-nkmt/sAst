@@ -1,0 +1,12 @@
+[book]
+title = "sAst Documentation"
+language = "en"
+src = "docs"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "navy"

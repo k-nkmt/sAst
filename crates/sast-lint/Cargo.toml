@@ -1,0 +1,10 @@
+[package]
+name = "sast-lint"
+edition.workspace = true
+version.workspace = true
+publish.workspace = true
+
+[dependencies]
+sast-source = { path = "../sast-source" }
+sast-syntax = { path = "../sast-syntax" }
+sast-analysis = { path = "../sast-analysis" }

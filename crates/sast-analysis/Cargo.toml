@@ -1,0 +1,9 @@
+[package]
+name = "sast-analysis"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+sast-source = { path = "../sast-source" }
+sast-syntax = { path = "../sast-syntax" }
